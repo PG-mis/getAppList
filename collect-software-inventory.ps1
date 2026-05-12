@@ -23,7 +23,7 @@ if ([string]::IsNullOrWhiteSpace($displayUserName)) {
 }
 
 $safeUserName = $displayUserName -replace '[\\/:*?"<>|]', '_'
-$outputPath = Join-Path $env:USERPROFILE "Desktop\software_inventory_$safeUserName.csv"
+$outputPath = Join-Path $env:USERPROFILE "Desktop\software_XXX_$safeUserName.csv"
 
 $items = @()
 
