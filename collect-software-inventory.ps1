@@ -97,8 +97,26 @@ if ([string]::IsNullOrWhiteSpace($safeEmployeeName)) {
     $safeEmployeeName = $userName
 }
 
+# 取得真正的桌面路徑。
+# 有些同仁可能把桌面改到 D 槽或 OneDrive，不能直接假設是 $env:USERPROFILE\Desktop。
+try {
+    $desktopPath = [Environment]::GetFolderPath("Desktop")
+} catch {
+    $desktopPath = ""
+}
+
+# 如果 Windows API 沒有回傳桌面路徑，才退回使用預設的使用者桌面路徑。
+if ([string]::IsNullOrWhiteSpace($desktopPath)) {
+    $desktopPath = Join-Path $env:USERPROFILE "Desktop"
+}
+
+# 如果桌面資料夾不存在，建立資料夾，避免匯出 CSV 時失敗。
+if (-not (Test-Path $desktopPath)) {
+    New-Item -Path $desktopPath -ItemType Directory -Force | Out-Null
+}
+
 # 輸出到目前使用者桌面，檔名含員工編號與姓名，方便收件後辨識。
-$outputPath = Join-Path $env:USERPROFILE "Desktop\software_inventory_${safeEmployeeId}_${safeEmployeeName}.csv"
+$outputPath = Join-Path $desktopPath "software_inventory_${safeEmployeeId}_${safeEmployeeName}.csv"
 
 $items = @()
 
